@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Google Login - Tutorial Completo</title>
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .login-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .user-info {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            text-align: left;
+        }
+        
+        .user-info.show {
+            display: block;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: block;
+        }
+        
+        .info-item {
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #4285f4;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .code-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        
+        .step {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #0066cc;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .success {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Google Login Tutorial</h1>
+            <p>Método atual - Google Identity Services</p>
+        </div>
+
+        <div class="login-section">
+            <h2>🚀 Fazer Login</h2>
+            <p>Clique no botão abaixo para fazer login com Google:</p>
+            
+            <div id="g_id_onload"
+                 data-client_id="706728290752-0oqba273nfpacof0bvqrlfcpgb3n5cvq.apps.googleusercontent.com"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            
+            <div class="g_id_signin"
+                 data-type="standard"
+                 data-size="large"
+                 data-theme="outline"
+                 data-text="sign_in_with"
+                 data-shape="rectangular"
+                 data-logo_alignment="left">
+            </div>
+        </div>
+
+        <div id="userInfo" class="user-info">
+            <h2>👤 Informações do Usuário</h2>
+            <img id="userPicture" class="user-avatar" src="" alt="Avatar">
+            <div id="userName" class="info-item"></div>
+            <div id="userEmail" class="info-item"></div>
+            <div id="userId" class="info-item"></div>
+            <button class="logout-btn" onclick="signOut()">🚪 Sair</button>
+        </div>
+
+        <div class="code-section">
+            <h2>📚 Como Implementar - Passo a Passo</h2>
+            
+            <div class="step">
+                <h3>🔧 PASSO 1: Configurar Google Console</h3>
+                <p><strong>1.1 -</strong> Acesse <a href="https://console.developers.google.com" target="_blank">console.developers.google.com</a></p>
+                <p><strong>1.2 -</strong> Crie um projeto ou selecione existente</p>
+                <p><strong>1.3 -</strong> Vá em "Credenciais" → "Criar Credenciais" → "ID do cliente OAuth 2.0"</p>
+                <p><strong>1.4 -</strong> Configure as origens autorizadas:</p>
+                <div class="code">
+✅ Origens JavaScript autorizadas:
+- http://localhost
+- http://127.0.0.1  
+- file://
+- **Adicione aqui a URL do seu GitHub Pages!**
+
+❌ URIs de redirecionamento:
+(deixar vazio!)
+                </div>
+            </div>
+
+            <div class="step">
+                <h3>📝 PASSO 2: HTML Básico</h3>
+                <div class="code">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Google Login&lt;/title&gt;
+    
+    &lt;!-- Carregar biblioteca --&gt;
+    &lt;script src="https://accounts.google.com/gsi/client" async defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Meu App com Google Login&lt;/h1&gt;
+    
+    &lt;!-- Configuração --&gt;
+    &lt;div id="g_id_onload"
+         data-client_id="SEU_CLIENT_ID.apps.googleusercontent.com"
+         data-callback="handleCredentialResponse"&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Botão de login --&gt;
+    &lt;div class="g_id_signin" data-type="standard"&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+                </div>
+            </div>
+
+            <div class="step">
+                <h3>⚡ PASSO 3: JavaScript</h3>
+                <div class="code">
+&lt;script&gt;
+// Função chamada após login bem-sucedido
+function handleCredentialResponse(response) {
+    console.log("Login realizado!");
+    
+    // Decodificar o token JWT
+    const responsePayload = decodeJwtResponse(response.credential);
+    
+    // Acessar informações do usuário
+    console.log("ID: " + responsePayload.sub);
+    console.log("Nome: " + responsePayload.name);
+    console.log("Email: " + responsePayload.email);
+    console.log("Foto: " + responsePayload.picture);
+    
+    // Mostrar informações na tela
+    document.getElementById('userName').textContent = 'Nome: ' + responsePayload.name;
+    document.getElementById('userEmail').textContent = 'Email: ' + responsePayload.email;
+}
+
+// Função para decodificar JWT
+function decodeJwtResponse(token) {
+    var base64Url = token.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+}
+&lt;/script&gt;
+                </div>
+            </div>
+
+            <div class="warning">
+                <h3>⚠️ IMPORTANTE: Substitua o Client ID</h3>
+                <p>Troque <code>SEU_CLIENT_ID_AQUI</code> pelo seu Client ID real do Google Console!</p>
+                <p><strong>Formato:</strong> <code>123456789-abc123def456.apps.googleusercontent.com</code></p>
+            </div>
+
+            <div class="success">
+                <h3>✅ Vantagens deste método:</h3>
+                <ul>
+                    <li>🔄 <strong>Atual:</strong> Não será descontinuado</li>
+                    <li>🔒 <strong>Seguro:</strong> Usa JWT tokens</li>
+                    <li>💻 <strong>Local:</strong> Funciona sem servidor</li>
+                    <li>🎨 <strong>Moderno:</strong> Interface atualizada</li>
+                    <li>📱 <strong>Responsivo:</strong> Funciona em mobile</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="code-section">
+            <h2>💡 Dicas Importantes</h2>
+            
+            <div class="step">
+                <h3>🐛 Resolução de Problemas</h3>
+                <p><strong>Erro "Invalid client":</strong></p>
+                <ul>
+                    <li>✅ Verifique se o Client ID está correto</li>
+                    <li>✅ Confirme as origens no Google Console</li>
+                    <li>✅ Aguarde alguns minutos após configurar</li>
+                </ul>
+                
+                <p><strong>Botão não aparece:</strong></p>
+                <ul>
+                    <li>✅ Verifique se a biblioteca carregou</li>
+                    <li>✅ Abra o console do navegador (F12)</li>
+                    <li>✅ Teste em navegador diferente</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <h3>🎯 Personalização do Botão</h3>
+                <div class="code">
+&lt;div class="g_id_signin"
+     data-type="standard"        &lt;!-- standard, icon --&gt;
+     data-size="large"           &lt;!-- large, medium, small --&gt;
+     data-theme="outline"        &lt;!-- outline, filled_blue, filled_black --&gt;
+     data-text="sign_in_with"    &lt;!-- sign_in_with, sign_up_with, continue_with --&gt;
+     data-shape="rectangular"    &lt;!-- rectangular, pill, circle, square --&gt;
+     data-logo_alignment="left"  &lt;!-- left, center --&gt;
+     data-width="300"&gt;           &lt;!-- largura em pixels --&gt;
+&lt;/div&gt;
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ FUNÇÃO PRINCIPAL: Processar login
+        function handleCredentialResponse(response) {
+            console.log("🎉 Login realizado com sucesso!");
+            
+            // Decodificar token JWT
+            const responsePayload = decodeJwtResponse(response.credential);
+            
+            console.log("📋 Dados do usuário:", responsePayload);
+            
+            // Mostrar informações na tela
+            document.getElementById('userName').innerHTML = '<strong>👤 Nome:</strong> ' + responsePayload.name;
+            document.getElementById('userEmail').innerHTML = '<strong>📧 Email:</strong> ' + responsePayload.email;
+            document.getElementById('userId').innerHTML = '<strong>🆔 ID:</strong> ' + responsePayload.sub;
+            document.getElementById('userPicture').src = responsePayload.picture;
+            
+            // Mostrar seção de informações
+            document.getElementById('userInfo').classList.add('show');
+            
+            // Salvar dados no localStorage (opcional)
+            localStorage.setItem('googleUser', JSON.stringify(responsePayload));
+        }
+
+        // ✅ FUNÇÃO: Decodificar JWT Token
+        function decodeJwtResponse(token) {
+            var base64Url = token.split('.')[1];
+            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        }
+
+        // ✅ FUNÇÃO: Fazer logout
+        function signOut() {
+            // Limpar dados salvos
+            localStorage.removeItem('googleUser');
+            
+            // Esconder informações do usuário
+            document.getElementById('userInfo').classList.remove('show');
+            
+            console.log('👋 Usuário desconectado');
+            
+            // Opcional: Revogar token do Google
+            google.accounts.id.disableAutoSelect();
+        }
+
+        // ✅ VERIFICAR: Se usuário já está logado
+        window.onload = function() {
+            console.log('🚀 Página carregada!');
+            
+            // Verificar se há dados salvos
+            const savedUser = localStorage.getItem('googleUser');
+            if (savedUser) {
+                const userData = JSON.parse(savedUser);
+                console.log('👤 Usuário encontrado no localStorage:', userData);
+                
+                // Opcional: Mostrar dados salvos
+                // (mas recomenda-se sempre fazer novo login para segurança)
+            }
+        };
+
+        // ✅ EXEMPLO: Como usar os dados em outras funções
+        function exemploUsoDosDados() {
+            const savedUser = localStorage.getItem('googleUser');
+            if (savedUser) {
+                const userData = JSON.parse(savedUser);
+                
+                // Usar dados do usuário
+                console.log('Olá, ' + userData.name + '!');
+                console.log('Seu email é: ' + userData.email);
+                
+                // Enviar para servidor (exemplo)
+                // fetch('/api/user', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(userData)
+                // });
+            } else {
+                console.log('❌ Usuário não está logado');
+            }
+        }
+    </script>
+</body>
+</html>
